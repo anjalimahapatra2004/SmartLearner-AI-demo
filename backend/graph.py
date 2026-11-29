@@ -95,8 +95,13 @@ SHOW_METRICS = re.compile(
 )
 
 
+SUMMARY_WORDS = re.compile(r"\b(summari[sz]e|summary|recap|wrap up|what (did )?we learn)\b", re.I)
+
+
 def override_type(trainer_text: str, llm_type: str) -> str:
     """Tools (code / metrics) run ONLY when the trainer explicitly asks; otherwise it's a normal discussion."""
+    if SUMMARY_WORDS.search(trainer_text):
+        return "summarize"
     if llm_type == "summarize":
         return llm_type
     if CODE_WORDS.search(trainer_text):
